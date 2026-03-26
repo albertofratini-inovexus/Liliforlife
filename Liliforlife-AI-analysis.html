@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lili for Life — Mentor Matching Report | Inovexus</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;line-height:1.6;color:#1a1a2e;background:#f0f4f8}
+.container{max-width:1440px;margin:0 auto;background:#fff;box-shadow:0 0 40px rgba(0,0,0,0.12)}
+
+/* HEADER */
+header{background:linear-gradient(135deg,#0f1b2d 0%,#0d2b4e 50%,#1a3a6b 100%);color:#fff;padding:3rem 2.5rem;position:relative;overflow:hidden}
+header::before{content:'';position:absolute;top:-60px;right:-60px;width:300px;height:300px;border-radius:50%;background:rgba(41,182,246,0.1);pointer-events:none}
+header::after{content:'';position:absolute;bottom:-80px;left:-40px;width:250px;height:250px;border-radius:50%;background:rgba(21,87,153,0.18);pointer-events:none}
+.header-inner{position:relative;z-index:1}
+.header-badge{display:inline-block;background:rgba(41,182,246,0.2);border:1px solid rgba(41,182,246,0.5);color:#7ed6ff;font-size:0.78rem;font-weight:700;letter-spacing:2px;padding:4px 14px;border-radius:20px;margin-bottom:1rem;text-transform:uppercase}
+header h1{font-size:2.8rem;font-weight:300;letter-spacing:-0.5px;margin-bottom:0.3rem}
+header h1 strong{font-weight:700;color:#29b6f6}
+.header-sub{font-size:1.15rem;opacity:0.85;margin-bottom:1.5rem}
+.header-meta{display:flex;gap:2.5rem;font-size:0.88rem;opacity:0.75;border-top:1px solid rgba(255,255,255,0.15);padding-top:1rem;flex-wrap:wrap}
+.header-meta span{display:flex;align-items:center;gap:6px}
+
+/* NAV */
+.sticky-nav{position:sticky;top:0;z-index:100;background:linear-gradient(135deg,#0f1b2d,#1a3a6b);display:flex;gap:0;border-bottom:2px solid rgba(41,182,246,0.3);overflow-x:auto}
+.nav-link{padding:0.8rem 1.5rem;color:rgba(255,255,255,0.8);text-decoration:none;font-size:0.82rem;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;border-right:1px solid rgba(255,255,255,0.1);transition:all 0.2s;white-space:nowrap}
+.nav-link:hover{background:rgba(41,182,246,0.15);color:#29b6f6}
+
+/* KPI BAR */
+.kpi-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:linear-gradient(135deg,#0f1b2d,#1a3a6b)}
+.kpi-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.8rem 1rem;text-decoration:none;color:#fff;border-right:1px solid rgba(255,255,255,0.1);transition:all 0.3s;cursor:pointer;background:transparent;border-top:none;border-bottom:none;border-left:none;font-family:inherit}
+.kpi-btn:last-child{border-right:none}
+.kpi-btn:hover{background:rgba(41,182,246,0.15)}
+.kpi-num{font-size:2.6rem;font-weight:700;color:#29b6f6;line-height:1}
+.kpi-label{font-size:0.8rem;opacity:0.8;margin-top:0.3rem;text-transform:uppercase;letter-spacing:1px;text-align:center}
+.kpi-sub{font-size:0.72rem;opacity:0.55;margin-top:2px}
+
+/* SECTIONS */
+.section{padding:2.5rem}
+.section-alt{background:#f8fafc}
+.section-header{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem}
+.section-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.icon-blue{background:linear-gradient(135deg,#0f1b2d,#1a3a6b)}
+.icon-teal{background:linear-gradient(135deg,#0277bd,#0288d1)}
+.icon-green{background:linear-gradient(135deg,#1e7e44,#145c30)}
+.icon-orange{background:linear-gradient(135deg,#e07b25,#a8591a)}
+.section-title{font-size:1.4rem;font-weight:700;color:#0f1b2d}
+.section-subtitle{font-size:0.85rem;color:#64748b;margin-top:1px}
+
+/* STARTUP PROFILE */
+.profile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.profile-card{background:#fff;border-radius:10px;padding:1.2rem;border:1px solid #e1e8f0;border-left:4px solid #1a3a6b}
+.profile-card h4{font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#64748b;margin-bottom:0.5rem}
+.profile-card p{font-size:0.9rem;color:#1a1a2e;line-height:1.5}
+.bottleneck-list{list-style:none;display:flex;flex-direction:column;gap:6px}
+.bottleneck-list li{display:flex;align-items:flex-start;gap:8px;font-size:0.88rem;color:#1a1a2e}
+.bottleneck-list li::before{content:'→';color:#e83e8c;font-weight:700;flex-shrink:0;margin-top:1px}
+
+/* MENTORING AREAS */
+.mentoring-row{background:#fff;border:1px solid #e1e8f0;border-radius:12px;padding:1.5rem;margin-bottom:1rem;display:flex;gap:1.5rem;align-items:flex-start}
+.mentoring-area-badge{padding:6px 14px;border-radius:20px;font-size:0.8rem;font-weight:700;white-space:nowrap;flex-shrink:0;margin-top:2px}
+.mentoring-content{flex:1}
+.mentoring-obj{font-size:0.9rem;color:#0f1b2d;font-weight:600;margin-bottom:8px}
+.mentoring-kpi{font-size:0.85rem;color:#334155;margin-bottom:8px;display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}
+.mentoring-rationale{font-size:0.82rem;color:#64748b;line-height:1.55;border-left:3px solid #e1e8f0;padding-left:10px}
+
+/* CONFIDENCE BANNER */
+.confidence-banner{background:linear-gradient(135deg,#0f1b2d,#1a3a6b);color:#fff;padding:1.8rem 2.5rem;display:flex;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap}
+.conf-left h3{font-size:1.1rem;font-weight:600;margin-bottom:4px}
+.conf-left p{font-size:0.85rem;opacity:0.75;max-width:600px;line-height:1.5}
+.conf-score-block{text-align:center;flex-shrink:0}
+.conf-score-num{font-size:4rem;font-weight:700;color:#29b6f6;line-height:1}
+.conf-score-label{font-size:0.8rem;opacity:0.7;text-transform:uppercase;letter-spacing:1px}
+.conf-score-sub{font-size:0.75rem;opacity:0.6;margin-top:4px}
+
+/* MENTOR GRID */
+.mentor-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem}
+.mentor-card{border-radius:12px;overflow:hidden;border:1px solid #e1e8f0;background:#fff;transition:all 0.3s;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.mentor-card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(0,0,0,0.13)}
+.mentor-card.top{border-top:4px solid #29b6f6}
+.mentor-card.qualified{border-top:4px solid #1a3a6b}
+.mentor-header-row{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:1.2rem 1.2rem 0.8rem}
+.mentor-rank{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;color:#fff;flex-shrink:0;margin-top:2px}
+.rank-top{background:linear-gradient(135deg,#0288d1,#0277bd)}
+.rank-qual{background:linear-gradient(135deg,#1a3a6b,#0f1b2d)}
+.mentor-name-block{flex:1}
+.mentor-name{font-size:1.05rem;font-weight:700;color:#0f1b2d;margin-bottom:3px}
+.mentor-tier-badge{display:inline-block;font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:2px 10px;border-radius:10px}
+.badge-top{background:#e1f5fe;color:#0277bd}
+.badge-qual{background:#dce8f0;color:#1a3a6b}
+.mentor-location{font-size:0.8rem;color:#64748b;margin-top:4px;display:flex;align-items:center;gap:4px}
+.score-block{text-align:center;flex-shrink:0}
+.dmf-score{font-size:2rem;font-weight:700;line-height:1}
+.dmf-label{font-size:0.65rem;text-transform:uppercase;letter-spacing:1px;color:#94a3b8}
+.score-bar-wrap{width:60px;margin:4px auto 0}
+.score-bar-bg{background:#e1e8f0;border-radius:4px;height:4px}
+.score-bar-fill{height:100%;border-radius:4px}
+.mentor-rationale{background:#f8fafc;border-left:3px solid #29b6f6;margin:0 1.2rem 1rem;padding:0.7rem 1rem;border-radius:0 8px 8px 0;font-size:0.85rem;color:#334155;line-height:1.55}
+.tags-area{padding:0 1.2rem 1.2rem;display:flex;flex-direction:column;gap:0.5rem}
+.tag-row{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap}
+.tag-row-label{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:#94a3b8;white-space:nowrap;padding-top:3px;min-width:70px}
+.tag{display:inline-block;font-size:0.72rem;padding:2px 9px;border-radius:10px;font-weight:600}
+.tag-sector{background:#e1f5fe;color:#0277bd}
+.tag-skill{background:#f0f9f0;color:#1e7e44}
+.tag-geo{background:#fff8e1;color:#a8591a}
+.linkedin-link{display:block;padding:0.75rem 1.2rem;background:#f8fafc;color:#0288d1;text-decoration:none;font-size:0.8rem;font-weight:600;border-top:1px solid #e1e8f0;transition:background 0.2s}
+.linkedin-link:hover{background:#e1f5fe}
+
+/* DASHBOARD */
+.dashboard-section{padding:2.5rem;background:#f8fafc;border-top:3px solid #e1e8f0}
+.charts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-bottom:1.5rem}
+.chart-card{background:#fff;border-radius:12px;padding:1.5rem;border:1px solid #e1e8f0;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+.chart-title{font-size:0.9rem;font-weight:700;color:#0f1b2d;margin-bottom:1rem;padding-bottom:8px;border-bottom:2px solid #e1f5fe}
+.chart-wide{grid-column:span 3}
+canvas{max-height:240px}
+
+/* FOOTER */
+footer{background:#0f1b2d;color:rgba(255,255,255,0.6);padding:2rem 2.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:gap}
+footer .footer-brand{font-size:1.1rem;font-weight:700;color:#29b6f6}
+footer .footer-info{font-size:0.8rem}
+
+@media(max-width:900px){
+  .profile-grid,.mentor-grid,.charts-grid{grid-template-columns:1fr}
+  .chart-wide{grid-column:span 1}
+  .kpi-bar{grid-template-columns:repeat(2,1fr)}
+  header h1{font-size:2rem}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="header-badge">Inovexus · Mentor Matching · AI Analysis</div>
+    <h1>Lili for Life — <strong>Mentor Matching Report</strong></h1>
+    <div class="header-sub">AI-powered mentor selection from 450+ Inovexus mentor profiles · Pre-Series A Cohort 2026</div>
+    <div class="header-meta">
+      <span>📅 March 23, 2026</span>
+      <span>🏥 HealthTech / Hardware / Accessibility</span>
+      <span>🇫🇷 France → International</span>
+      <span>🎯 Pre-Series A · €7–8M pre-money</span>
+      <span>👤 Analysis: Inovexus Investment Committee</span>
+    </div>
+  </div>
+</header>
+
+<!-- STICKY NAV -->
+<nav class="sticky-nav">
+  <a href="#profile" class="nav-link">🏢 Startup Profile</a>
+  <a href="#mentoring-areas" class="nav-link">🎯 Mentoring Areas & KPIs</a>
+  <a href="#top-mentors" class="nav-link">⭐ Top Mentors</a>
+  <a href="#qualified-mentors" class="nav-link">✅ Qualified Mentors</a>
+  <a href="#dashboard" class="nav-link">📊 Dashboard</a>
+</nav>
+
+<!-- KPI BUTTONS -->
+<div class="kpi-bar">
+  <button class="kpi-btn" onclick="document.getElementById('top-mentors').scrollIntoView({behavior:'smooth'})">
+    <div class="kpi-num">12</div>
+    <div class="kpi-label">Top Mentors</div>
+    <div class="kpi-sub">DMF Score ≥ 8.5</div>
+  </button>
+  <button class="kpi-btn" onclick="document.getElementById('qualified-mentors').scrollIntoView({behavior:'smooth'})">
+    <div class="kpi-num">21</div>
+    <div class="kpi-label">Qualified Mentors</div>
+    <div class="kpi-sub">DMF Score 7.0–8.4</div>
+  </button>
+  <button class="kpi-btn" onclick="document.getElementById('dashboard').scrollIntoView({behavior:'smooth'})">
+    <div class="kpi-num">8.0%</div>
+    <div class="kpi-label">Match Rate</div>
+    <div class="kpi-sub">33 of 450+ mentors</div>
+  </button>
+  <button class="kpi-btn" onclick="document.getElementById('dashboard').scrollIntoView({behavior:'smooth'})">
+    <div class="kpi-num">82</div>
+    <div class="kpi-label">Global Confidence</div>
+    <div class="kpi-sub">Score out of 100</div>
+  </button>
+</div>
+
+<!-- GLOBAL CONFIDENCE BANNER -->
+<div class="confidence-banner">
+  <div class="conf-left">
+    <h3>Global Mentor Confidence Score</h3>
+    <p>Reflects the depth of sector coverage (HealthTech/MedTech), functional skill alignment against Lili's 5 mentoring bottlenecks, diversity of profiles, and overall readiness of the mentor base. A score of 82/100 indicates strong coverage across Enterprise Sales, Partnerships/IP and HealthTech with solid International Scaling options — comparable to OnSource and above the Owuba benchmark.</p>
+  </div>
+  <div class="conf-score-block">
+    <div class="conf-score-num">82</div>
+    <div class="conf-score-label">/ 100</div>
+    <div class="conf-score-sub">= 8.2 / 10 normalized</div>
+  </div>
+</div>
+
+<!-- STARTUP PROFILE -->
+<section id="profile" class="section section-alt">
+  <div class="section-header">
+    <div class="section-icon icon-blue">🏢</div>
+    <div><div class="section-title">Startup Profile — Lili for Life</div><div class="section-subtitle">Ground truth for mentor matching · Extracted from deal memo, call transcript and notetakers</div></div>
+  </div>
+  <div class="profile-grid">
+    <div class="profile-card"><h4>Sector & Stage</h4><p>HealthTech / Hardware / Accessibility · <strong>Pre-Series A</strong></p></div>
+    <div class="profile-card"><h4>Geography</h4><p>France (primary) → EU expansion → US/Brazil (clinical)</p></div>
+    <div class="profile-card"><h4>Business Model</h4><p>Hardware sales (B2C + B2B) + IP Licensing to device manufacturers</p></div>
+    <div class="profile-card"><h4>Problem</h4><p>Dyslexia affects 700M people globally. The standard of care relies entirely on compensatory workarounds (orthophonists, fonts, TTS) that manage symptoms without addressing the visual root cause: ocular dominance deficiency.</p></div>
+    <div class="profile-card"><h4>Solution & Evidence</h4><p>Patented stroboscopic light technology (lamp + 27" monitor) that forces sequential visual processing, eliminating the double-image effect causing dyslexic confusion. -20% reading time, -23% errors, +74% comprehension. 100% participant efficacy rate.</p></div>
+    <div class="profile-card"><h4>Target Customer</h4><p>B2C: individuals with dyslexia (700M globally) | B2B: enterprises with ESG/inclusion mandates | Licensing: Apple, Samsung, LG, Tesla</p></div>
+    <div class="profile-card"><h4>Traction</h4><p>~3,000 lamps sold, €155k 2025 revenue, 8.8/10 satisfaction (OpinionWay). Screen launched Jan 2026. Active pipeline: Crédit Agricole, IKEA, SNCF, Renault, Sanofi, Capgemini.</p></div>
+    <div class="profile-card" style="grid-column:span 2"><h4>Team</h4><p>Frédéric Granotier (Founder, ex-Viadeo, Lucibel) | Bertrand Descours (DG, ex-Withings 7y, Ledger) | Teddy Mulliez (DGD, ex-Samsung, Ledger, Withings) | Séverine Jacquet (CFO, ex-Lucibel)</p></div>
+  </div>
+  <div style="margin-top:1.5rem">
+    <div class="section-header" style="margin-bottom:0.8rem">
+      <div><div class="section-title" style="font-size:1.1rem">Key Bottlenecks for Mentoring</div><div class="section-subtitle">Identified from call transcript (primary source), deal memo and external materials</div></div>
+    </div>
+    <ul class="bottleneck-list"><li>Enterprise sales process not yet formalized — founders are closing deals manually with large accounts</li>
+<li>Clinical study not yet published — limits aggressive VC fundraising until H2 2026</li>
+<li>Licensing BD in very early stage — no signed agreements with device manufacturers yet</li>
+<li>International expansion nascent — 100% France revenue, international distribution uncommitted</li>
+<li>Commercial team thin — 50% of use of funds targeted at reinforcing commercial headcount</li></ul>
+  </div>
+</section>
+
+<!-- MENTORING AREAS & KPIs -->
+<section id="mentoring-areas" class="section">
+  <div class="section-header">
+    <div class="section-icon icon-teal">🎯</div>
+    <div><div class="section-title">Mentoring Areas & KPIs</div><div class="section-subtitle">5 selected areas · Directly tied to Lili's bottlenecks · Trackable over 6-month program</div></div>
+  </div>
+  
+    <div class="mentoring-row">
+      <div class="mentoring-area-badge" style="background:#fd7e1422;color:#fd7e14;border:1px solid #fd7e1444">Go-to-Market</div>
+      <div class="mentoring-content">
+        <div class="mentoring-obj"><strong>Objective:</strong> Build a full strategic GTM foundation — positioning, pricing architecture and brand notoriety — to unlock both B2C consumer acquisition and B2B corporate conversion</div>
+        <div class="mentoring-kpi"><span style="background:#e1f5fe;color:#0277bd;font-size:0.75rem;font-weight:700;padding:2px 10px;border-radius:10px;margin-right:8px">KPI</span>% progression in MRR month-over-month (target: +30% MRR growth over 6 months from €155k baseline)</div>
+        <div class="mentoring-rationale"><strong>Explicit from transcript:</strong> Philippe Roche directly challenged the team — "avant de parler des livrables, il y a le positionnement, il y a le pricing, il y a la go-to-market stratégie, les fondamentaux." Teddy himself identified <em>notoriété</em> (brand awareness) as the primary blocker: "ce n'est pas un problème de techno ou de conversion, c'est un problème de notoriété." A structured GTM strategy — not just content execution — is the team's acknowledged number one gap.</div>
+      </div>
+    </div>
+    <div class="mentoring-row">
+      <div class="mentoring-area-badge" style="background:#6610f222;color:#6610f2;border:1px solid #6610f244">Partnerships</div>
+      <div class="mentoring-content">
+        <div class="mentoring-obj"><strong>Objective:</strong> Structure and accelerate IP licensing negotiations with device/OS manufacturers (Apple, Samsung, LG, Tesla) — the 80–90% long-term revenue engine</div>
+        <div class="mentoring-kpi"><span style="background:#e1f5fe;color:#0277bd;font-size:0.75rem;font-weight:700;padding:2px 10px;border-radius:10px;margin-right:8px">KPI</span># of active strategic partnership LOIs or licensing MOUs signed (target: 1–2 agreements by month 6)</div>
+        <div class="mentoring-rationale"><strong>Explicit from transcript:</strong> Bertrand explicitly stated "ce sera quatre-vingt à quatre-vingt-dix pour cent du business" — referring to licensing. Philippe, drawing on his own experience building a display-tech company, pushed hard: "si le marché est énorme... très vite se poser la question de la stratégie de licensing... parce que le marché quand ils appuient sur le bouton aux US, il faut que ça soit livré dans les 48h." Lili has also been selected for Display Week LA (May 2026), making partnership BD structuring urgent.</div>
+      </div>
+    </div>
+    <div class="mentoring-row">
+      <div class="mentoring-area-badge" style="background:#e83e8c22;color:#e83e8c;border:1px solid #e83e8c44">Enterprise Sales</div>
+      <div class="mentoring-content">
+        <div class="mentoring-obj"><strong>Objective:</strong> Build a repeatable, founder-independent enterprise sales motion to convert the existing B2B pipeline (Crédit Agricole, IKEA, SNCF, Renault, Sanofi, Capgemini)</div>
+        <div class="mentoring-kpi"><span style="background:#e1f5fe;color:#0277bd;font-size:0.75rem;font-weight:700;padding:2px 10px;border-radius:10px;margin-right:8px">KPI</span># of qualified enterprise meetings held per month (target: 8+/month by month 3)</div>
+        <div class="mentoring-rationale"><strong>Explicit from transcript:</strong> Bertrand confirmed active B2B discussions with major French enterprises and mentioned "un vrai appel d'air fort des entreprises qui comprennent que [la dyslexie] c'est un outil de performance RH colossal." Teddy joined explicitly to lead this commercial scale-up. However, the motion remains founder-led — a structured enterprise sales process with qualification, pipeline management and closing discipline is the missing layer before Series A.</div>
+      </div>
+    </div>
+    <div class="mentoring-row">
+      <div class="mentoring-area-badge" style="background:#28a74522;color:#28a745;border:1px solid #28a74544">Finance Structuration</div>
+      <div class="mentoring-content">
+        <div class="mentoring-obj"><strong>Objective:</strong> Structure the current bridge raise properly to maximize runway, investor confidence and optionality for the €3–5M Series A in H2 2026</div>
+        <div class="mentoring-kpi"><span style="background:#e1f5fe;color:#0277bd;font-size:0.75rem;font-weight:700;padding:2px 10px;border-radius:10px;margin-right:8px">KPI</span>Cash runway extended to 18+ months post-close; €500–600k first tranche closed by mid-April 2026</div>
+        <div class="mentoring-rationale"><strong>Explicit from transcript:</strong> Philippe gave detailed advice live: reframe the raise as "€3–4M" rather than a "bridge" (which triggers investor risk perception), use a délégation du président to close tranches every 2–4 weeks without board approval, and build investor momentum progressively. Bertrand acknowledged "c'est mieux dit que j'ai pu exprimer." The team has Pascaline Mulliez committed for 50% and a Mulliez family office IC on March 20th — but the raise structure needs sharpening before approaching institutional investors.</div>
+      </div>
+    </div>
+    <div class="mentoring-row">
+      <div class="mentoring-area-badge" style="background:#6c757d22;color:#495057;border:1px solid #6c757d44">Governance</div>
+      <div class="mentoring-content">
+        <div class="mentoring-obj"><strong>Objective:</strong> Install a fast, credible governance structure — board composition, scientific advisory board and comité stratégique — to support the Series A raise and reduce founder legal exposure</div>
+        <div class="mentoring-kpi"><span style="background:#e1f5fe;color:#0277bd;font-size:0.75rem;font-weight:700;padding:2px 10px;border-radius:10px;margin-right:8px">KPI</span>% of progression on a Governance Roadmap (target: board constituted + scientific advisory board active + 15 strategic decisions mapped by month 3)</div>
+        <div class="mentoring-rationale"><strong>Explicit from transcript:</strong> Philippe spent a full 10+ minutes on governance live. Key points: (1) current board composition includes purely financial representatives with no strategic engagement — "ça vous apporte rien, mais rien du tout"; (2) a scientific advisory board with BSA vesting should be formalised separately from the operational board; (3) a comité stratégique with 15+ reserved decisions is critical to limit the president's personal legal liability — "si tu n'as pas ça, c'est toi qui es responsable à titre pénal." This was flagged as urgent before onboarding new institutional investors.</div>
+      </div>
+    </div>
+</section>
+
+<!-- TOP MENTORS -->
+<section id="top-mentors" class="section section-alt">
+  <div class="section-header">
+    <div class="section-icon icon-blue">⭐</div>
+    <div><div class="section-title">Top Mentors <span style="background:#e1f5fe;color:#0277bd;font-size:0.8rem;font-weight:700;padding:3px 12px;border-radius:20px;margin-left:8px">12 mentors · DMF ≥ 8.5</span></div><div class="section-subtitle">Highest-alignment profiles across HealthTech, Enterprise Sales, GTM, IP/Licensing and International Scaling</div></div>
+  </div>
+  <div class="mentor-grid">
+    
+    <div class="mentor-card top">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-top">1</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Christophe Duhayer</div>
+          <span class="mentor-tier-badge badge-top">TOP MENTOR ★</span>
+          <div class="mentor-location">📍 France</div>
+          <div style="margin-top:5px"><span style="background:#e83e8c22;color:#e83e8c;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">Enterprise Sales</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#0288d1">9.2</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:92%;background:linear-gradient(90deg,#0288d1,#0288d199)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 9.2/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">20 years in Medical Device across Europe & Americas. Explicit expertise in HealthTech GTM, internationalization, pricing and B2B sales to large corporates. The most directly relevant HealthTech commercial profile in the entire pool — essential for Lili's enterprise rollout with Crédit Agricole, IKEA and beyond.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">MedTech</span><span class="tag tag-sector">HealthTech</span><span class="tag tag-sector">Hardware</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">GTM</span><span class="tag tag-skill">B2B Enterprise Sales</span><span class="tag tag-skill">International</span><span class="tag tag-skill">Pricing</span><span class="tag tag-skill">HealthTech</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">France</span><span class="tag tag-geo">Europe</span><span class="tag tag-geo">Americas</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Christophe+Duhayer" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card top">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-top">2</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Laurence Lafont</div>
+          <span class="mentor-tier-badge badge-top">TOP MENTOR ★</span>
+          <div class="mentor-location">📍 France</div>
+          <div style="margin-top:5px"><span style="background:#e83e8c22;color:#e83e8c;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">Enterprise Sales</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#0288d1">8.9</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:89%;background:linear-gradient(90deg,#0288d1,#0288d199)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 9.5/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">Former VP Strategic Industries EMEA at Google and COO France at Microsoft. Expert in enterprise GTM across France and EMEA, large account transformation and tech/cloud/AI strategy. Will accelerate Lili's B2B pipeline with CAC40 companies and create senior-level commercial doors.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">Enterprise Tech</span><span class="tag tag-sector">Cloud/SaaS</span><span class="tag tag-sector">AI</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">Enterprise GTM</span><span class="tag tag-skill">EMEA Key Accounts</span><span class="tag tag-skill">Digital Transformation</span><span class="tag tag-skill">C-Suite Sales</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">France</span><span class="tag tag-geo">EMEA</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Laurence+Lafont" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card top">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-top">3</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Marco Dotto</div>
+          <span class="mentor-tier-badge badge-top">TOP MENTOR ★</span>
+          <div class="mentor-location">📍 Italy / Europe</div>
+          <div style="margin-top:5px"><span style="background:#fd7e1422;color:#fd7e14;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">Go-to-Market</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#0288d1">8.8</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:88%;background:linear-gradient(90deg,#0288d1,#0288d199)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 8.5/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">4x founder, 5x CEO in genomics, life sciences and healthcare. LP in BioTech/HealthTech VC funds. Unique expertise in translating clinical evidence into health product commercialization — directly mirrors Lili's need to convert CNRS interim results into enterprise and clinical sales.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">BioTech</span><span class="tag tag-sector">HealthTech</span><span class="tag tag-sector">Life Sciences</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">Healthcare Commercialization</span><span class="tag tag-skill">Clinical Evidence Translation</span><span class="tag tag-skill">HealthTech Strategy</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">Italy</span><span class="tag tag-geo">Europe</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Marco+Dotto" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card top">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-top">4</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Franck Tetaz</div>
+          <span class="mentor-tier-badge badge-top">TOP MENTOR ★</span>
+          <div class="mentor-location">📍 France</div>
+          <div style="margin-top:5px"><span style="background:#6610f222;color:#6610f2;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">Partnerships</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#0288d1">8.7</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:87%;background:linear-gradient(90deg,#0288d1,#0288d199)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 9.5/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">IP and Patents specialist working with startups from early-stage to IPO, focused on chemistry and biology. Critical for structuring Lili's licensing strategy with Apple, Samsung and LG — and for defending the exclusivity of SATT Bretagne patents internationally.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">IP/Patents</span><span class="tag tag-sector">Legal</span><span class="tag tag-sector">BioTech/MedTech</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">IP Strategy</span><span class="tag tag-skill">Patent Management</span><span class="tag tag-skill">Licensing</span><span class="tag tag-skill">Legal Framework</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">France</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Franck+Tetaz" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card top">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-top">5</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Eric Desblancs</div>
+          <span class="mentor-tier-badge badge-top">TOP MENTOR ★</span>
+          <div class="mentor-location">📍 France</div>
+          <div style="margin-top:5px"><span style="background:#fd7e1422;color:#fd7e14;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">Go-to-Market</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#0288d1">8.7</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:87%;background:linear-gradient(90deg,#0288d1,#0288d199)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 8.5/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">20+ years in Telecom covering B2B, Hardware, Sales, GTM, Pricing and large corporate accounts. Managed French subsidiary of an Italian group. Directly mirrors Lili's hardware-to-enterprise commercial challenge across Crédit Agricole, SNCF, Renault and other large French accounts.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">Telecom</span><span class="tag tag-sector">Hardware</span><span class="tag tag-sector">B2B Enterprise</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">B2B Sales</span><span class="tag tag-skill">Hardware GTM</span><span class="tag tag-skill">Large Accounts</span><span class="tag tag-skill">Pricing Strategy</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">France</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Eric+Desblancs" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card top">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-top">6</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Celia Maury</div>
+          <span class="mentor-tier-badge badge-top">TOP MENTOR ★</span>
+          <div class="mentor-location">📍 France / Germany</div>
+          <div style="margin-top:5px"><span style="background:#20c99722;color:#20c997;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">International Scaling</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#0288d1">8.7</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:87%;background:linear-gradient(90deg,#0288d1,#0288d199)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 9.0/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">Launched and scaled Doctolib in Germany: 0 to 70 employees, 5 cities in 2 years. Expert in MedTech market entry, enterprise health B2B and building prescriber networks. Directly applicable to Lili's EU expansion and German market entry.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">MedTech</span><span class="tag tag-sector">HealthTech</span><span class="tag tag-sector">Digital Health</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">International GTM</span><span class="tag tag-skill">MedTech Germany</span><span class="tag tag-skill">Enterprise Health</span><span class="tag tag-skill">Market Entry</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">France</span><span class="tag tag-geo">Germany</span><span class="tag tag-geo">Europe</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Celia+Maury" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card top">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-top">7</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Hélène Thibieroz</div>
+          <span class="mentor-tier-badge badge-top">TOP MENTOR ★</span>
+          <div class="mentor-location">📍 France / US</div>
+          <div style="margin-top:5px"><span style="background:#6610f222;color:#6610f2;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">Partnerships</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#0288d1">8.7</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:87%;background:linear-gradient(90deg,#0288d1,#0288d199)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 9.0/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">Advisor and mentor at Samsung XTC, HAX (hardware accelerator) and Dassault 3DS. Expert in hardware startup GTM, EU-US commercialization bridge and strategic partnership development. Directly aligned with Lili's device licensing ambitions toward Apple, Samsung, LG and Tesla.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">Hardware</span><span class="tag tag-sector">Consumer Electronics</span><span class="tag tag-sector">DeepTech</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">Hardware GTM</span><span class="tag tag-skill">Strategic Partnerships</span><span class="tag tag-skill">US Bridge</span><span class="tag tag-skill">Hardware Scale-up</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">France</span><span class="tag tag-geo">US</span><span class="tag tag-geo">Europe</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=H%C3%A9l%C3%A8ne+Thibieroz" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card top">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-top">8</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Gitte Hesselholt</div>
+          <span class="mentor-tier-badge badge-top">TOP MENTOR ★</span>
+          <div class="mentor-location">📍 Denmark / Europe</div>
+          <div style="margin-top:5px"><span style="background:#fd7e1422;color:#fd7e14;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">Go-to-Market</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#0288d1">8.7</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:87%;background:linear-gradient(90deg,#0288d1,#0288d199)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 8.5/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">McKinsey, Carlsberg, Medical Technology / Diagnostics, and Green Energy. Cross-sector profile with strong MedTech enterprise commercialization experience. C-suite networks in healthcare and diagnostics across Europe — bridges Lili into institutional health buyers.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">MedTech</span><span class="tag tag-sector">Diagnostics</span><span class="tag tag-sector">Consumer Goods</span><span class="tag tag-sector">CleanTech</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">GTM</span><span class="tag tag-skill">Enterprise Strategy</span><span class="tag tag-skill">MedTech Advisory</span><span class="tag tag-skill">C-Suite Networks</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">Denmark</span><span class="tag tag-geo">Europe</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Gitte+Hesselholt" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card top">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-top">9</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Thomas Vollmer</div>
+          <span class="mentor-tier-badge badge-top">TOP MENTOR ★</span>
+          <div class="mentor-location">📍 France / Europe</div>
+          <div style="margin-top:5px"><span style="background:#e83e8c22;color:#e83e8c;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">Enterprise Sales</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#0288d1">8.6</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:86%;background:linear-gradient(90deg,#0288d1,#0288d199)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 9.0/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">Senior executive roles at Capgemini, Google, Salesforce, Microsoft and boost.ai. Specializes in enterprise GTM, sales and revenue growth across Consumer, Retail, Finance and Public Sector. Opens senior-level enterprise doors and builds repeatable sales motion for Lili.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">Enterprise Tech</span><span class="tag tag-sector">Consumer</span><span class="tag tag-sector">Retail</span><span class="tag tag-sector">AI/SaaS</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">Enterprise Sales</span><span class="tag tag-skill">Revenue Growth</span><span class="tag tag-skill">GTM EMEA</span><span class="tag tag-skill">Capgemini/Google Networks</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">France</span><span class="tag tag-geo">Europe</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Thomas+Vollmer" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card top">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-top">10</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Eric Dutang</div>
+          <span class="mentor-tier-badge badge-top">TOP MENTOR ★</span>
+          <div class="mentor-location">📍 France / US</div>
+          <div style="margin-top:5px"><span style="background:#20c99722;color:#20c997;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">International Scaling</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#0288d1">8.5</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:85%;background:linear-gradient(90deg,#0288d1,#0288d199)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 8.5/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">Ex-CFO Celectis (NASDAQ-listed HealthTech, €400M+), France BioTech board member and US market strategist. Expert in HealthTech clinical commercialization, cross-border fundraising and regulatory navigation — ideal for Lili's US and Brazil clinical study monetization.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">BioTech</span><span class="tag tag-sector">HealthTech</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">US Market Entry</span><span class="tag tag-skill">HealthTech Finance</span><span class="tag tag-skill">Clinical Commercialization</span><span class="tag tag-skill">NASDAQ Experience</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">France</span><span class="tag tag-geo">US</span></div>
+      </div>
+      <a href="https://www.linkedin.com/in/ericpite/" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card top">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-top">11</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Dinis Daniel dos Santos</div>
+          <span class="mentor-tier-badge badge-top">TOP MENTOR ★</span>
+          <div class="mentor-location">📍 Switzerland / Europe</div>
+          <div style="margin-top:5px"><span style="background:#fd7e1422;color:#fd7e14;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">Go-to-Market</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#0288d1">8.5</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:85%;background:linear-gradient(90deg,#0288d1,#0288d199)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 8.5/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">EY-Parthenon director for Life Sciences & MedTech clients. Active angel investor in 5 MedTech/HealthTech startups, prefers strategic partner model. Bridges Lili's product positioning with institutional health market and investor-grade commercialization readiness.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">MedTech</span><span class="tag tag-sector">HealthTech</span><span class="tag tag-sector">Life Sciences</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">MedTech Strategy</span><span class="tag tag-skill">Commercial Development</span><span class="tag tag-skill">Clinical Evidence</span><span class="tag tag-skill">Health Market Entry</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">Switzerland</span><span class="tag tag-geo">Europe</span></div>
+      </div>
+      <a href="https://www.linkedin.com/in/ericpite/" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card top">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-top">12</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Reindert Dekker</div>
+          <span class="mentor-tier-badge badge-top">TOP MENTOR ★</span>
+          <div class="mentor-location">📍 Netherlands / Europe</div>
+          <div style="margin-top:5px"><span style="background:#20c99722;color:#20c997;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">International Scaling</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#0288d1">8.5</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:85%;background:linear-gradient(90deg,#0288d1,#0288d199)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 8.5/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">Specializes in health, biotech and sustainable products with market development expertise across Europe, SE Asia and Latin America. Expert in GTM, market penetration and distribution architecture. Will design Lili's international distribution strategy for B2C and B2B.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">HealthTech</span><span class="tag tag-sector">BioTech</span><span class="tag tag-sector">FoodTech</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">International GTM</span><span class="tag tag-skill">Market Penetration</span><span class="tag tag-skill">Distribution Strategy</span><span class="tag tag-skill">Health Market</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">Netherlands</span><span class="tag tag-geo">Europe</span><span class="tag tag-geo">Asia</span><span class="tag tag-geo">LatAm</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Dinis+Daniel+dos+Santos" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+  </div>
+</section>
+
+<!-- QUALIFIED MENTORS -->
+<section id="qualified-mentors" class="section">
+  <div class="section-header">
+    <div class="section-icon icon-green">✅</div>
+    <div><div class="section-title">Qualified Mentors <span style="background:#dce8f0;color:#1a3a6b;font-size:0.8rem;font-weight:700;padding:3px 12px;border-radius:20px;margin-left:8px">21 mentors · DMF 7.0–8.4</span></div><div class="section-subtitle">Strong supporting profiles covering Marketing B2C, HR & Talent, Product/Hardware and additional GTM bandwidth</div></div>
+  </div>
+  <div class="mentor-grid">
+    
+    <div class="mentor-card qualified">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-qual">1</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Joseph Rubinsztain</div>
+          <span class="mentor-tier-badge badge-qual">QUALIFIED MENTOR</span>
+          <div class="mentor-location">📍 France / Europe</div>
+          <div style="margin-top:5px"><span style="background:#6610f222;color:#6610f2;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">Partnerships</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#1a3a6b">8.5</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:85%;background:linear-gradient(90deg,#1a3a6b,#1a3a6b99)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 8.0/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">MedTech industry expert endorsed by the Inovexus network as great potential mentor/speaker in medical technology. Strong clinical network and MedTech commercial credibility for Lili's prescriber engagement and institutional partnership strategy.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">MedTech</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">MedTech Industry</span><span class="tag tag-skill">Clinical Networks</span><span class="tag tag-skill">Medical Partnerships</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">France</span><span class="tag tag-geo">Europe</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Reindert+Dekker" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card qualified">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-qual">2</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Daniel Lindegger</div>
+          <span class="mentor-tier-badge badge-qual">QUALIFIED MENTOR</span>
+          <div class="mentor-location">📍 Europe</div>
+          <div style="margin-top:5px"><span style="background:#6610f222;color:#6610f2;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">Partnerships</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#1a3a6b">8.5</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:85%;background:linear-gradient(90deg,#1a3a6b,#1a3a6b99)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 8.0/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">Clinician-scientist specializing in Ophthalmology with postgraduate degrees in Bioscience Entrepreneurship. Advisor to health startups. Provides unique clinical/scientific validation for Lili's visual reading technology and bridges into medical prescriber communities.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">MedTech</span><span class="tag tag-sector">Ophthalmology</span><span class="tag tag-sector">Life Sciences</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">Clinical Validation</span><span class="tag tag-skill">Scientific Advisory</span><span class="tag tag-skill">MedTech Expertise</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">Europe</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Joseph+Rubinsztain" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card qualified">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-qual">3</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Armand de Villoutreys</div>
+          <span class="mentor-tier-badge badge-qual">QUALIFIED MENTOR</span>
+          <div class="mentor-location">📍 France</div>
+          <div style="margin-top:5px"><span style="background:#e83e8c22;color:#e83e8c;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">Enterprise Sales</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#1a3a6b">8.3</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:83%;background:linear-gradient(90deg,#1a3a6b,#1a3a6b99)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 8.8/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">Explicit fields of expertise: B2B Key Account/Enterprise Sales, International, Recruitment, and organization. Active investor in multiple B2B companies. Structures Lili's enterprise sales motion and key account management for large French corporate clients.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">B2B Enterprise</span><span class="tag tag-sector">Cybersecurity</span><span class="tag tag-sector">DNVB</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">Key Account Sales</span><span class="tag tag-skill">B2B Enterprise</span><span class="tag tag-skill">International</span><span class="tag tag-skill">Recruitment</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">France</span><span class="tag tag-geo">Europe</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Daniel+Lindegger" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card qualified">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-qual">4</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Cedric Girard</div>
+          <span class="mentor-tier-badge badge-qual">QUALIFIED MENTOR</span>
+          <div class="mentor-location">📍 France</div>
+          <div style="margin-top:5px"><span style="background:#ffc10722;color:#ffc107;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">Marketing (Inbound)</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#1a3a6b">8.25</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:82%;background:linear-gradient(90deg,#1a3a6b,#1a3a6b99)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 8.5/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">FMCG (Unilever), DG health startup (mieux manger/bouger), Nike and Coca-Cola partnerships. Deep RSE/ESG positioning expertise. Will sharpen Lili's brand narrative, D2C marketing strategy and ESG workplace inclusion angle for B2B enterprise sales.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">FMCG</span><span class="tag tag-sector">HealthTech</span><span class="tag tag-sector">Consumer</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">B2C Marketing</span><span class="tag tag-skill">RSE/ESG Positioning</span><span class="tag tag-skill">Brand Strategy</span><span class="tag tag-skill">FMCG</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">France</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Armand+de+Villoutreys" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card qualified">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-qual">5</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Benoit Renauld</div>
+          <span class="mentor-tier-badge badge-qual">QUALIFIED MENTOR</span>
+          <div class="mentor-location">📍 France</div>
+          <div style="margin-top:5px"><span style="background:#ffc10722;color:#ffc107;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">Marketing (Inbound)</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#1a3a6b">8.25</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:82%;background:linear-gradient(90deg,#1a3a6b,#1a3a6b99)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 8.0/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">Grande distribution B2C expert, international consumer product launch across EU/LatAm/Asia. Influencer marketing and marketing grande consommation. Structures Lili's D2C digital acquisition and mainstream retail channel distribution strategy.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">Consumer Goods</span><span class="tag tag-sector">FMCG</span><span class="tag tag-sector">B2C</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">B2C GTM</span><span class="tag tag-skill">Retail Launch</span><span class="tag tag-skill">Influencer Marketing</span><span class="tag tag-skill">International Distribution</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">France</span><span class="tag tag-geo">Europe</span><span class="tag tag-geo">LatAm</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Cedric+Girard" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card qualified">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-qual">6</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Kimiko Imai</div>
+          <span class="mentor-tier-badge badge-qual">QUALIFIED MENTOR</span>
+          <div class="mentor-location">📍 Europe / Japan</div>
+          <div style="margin-top:5px"><span style="background:#20c99722;color:#20c997;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">International Scaling</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#1a3a6b">8.2</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:82%;background:linear-gradient(90deg,#1a3a6b,#1a3a6b99)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 8.2/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">GTM + Internationalization + HealthTech. Former mentor for Wilco health batch and Jetro. Expert in Japan/Asia market entry — directly strategic for Lili's licensing discussions with Asian device manufacturers (Samsung, LG).</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">HealthTech</span><span class="tag tag-sector">CleanTech</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">GTM</span><span class="tag tag-skill">Internationalization</span><span class="tag tag-skill">Japan Market</span><span class="tag tag-skill">Asia Pacific</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">Europe</span><span class="tag tag-geo">Japan</span><span class="tag tag-geo">Asia</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Benoit+Renauld" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card qualified">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-qual">7</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Giuliano Meroni</div>
+          <span class="mentor-tier-badge badge-qual">QUALIFIED MENTOR</span>
+          <div class="mentor-location">📍 Italy / Europe</div>
+          <div style="margin-top:5px"><span style="background:#e83e8c22;color:#e83e8c;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">Enterprise Sales</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#1a3a6b">8.2</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:82%;background:linear-gradient(90deg,#1a3a6b,#1a3a6b99)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 8.5/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">24 years at IKEA as commercial advisor and investing manager (London + China). Given Lili's active IKEA enterprise pipeline, brings rare insider knowledge of IKEA's workplace procurement, ESG inclusion commitments and European rollout structure.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">Retail</span><span class="tag tag-sector">B2C</span><span class="tag tag-sector">Consumer</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">IKEA Network</span><span class="tag tag-skill">Enterprise Procurement</span><span class="tag tag-skill">International Retail</span><span class="tag tag-skill">B2C</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">Italy</span><span class="tag tag-geo">Europe</span><span class="tag tag-geo">UK</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Kimiko+Imai" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card qualified">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-qual">8</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Isabelle Zablit-Schmitz</div>
+          <span class="mentor-tier-badge badge-qual">QUALIFIED MENTOR</span>
+          <div class="mentor-location">📍 France</div>
+          <div style="margin-top:5px"><span style="background:#6610f222;color:#6610f2;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">Partnerships</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#1a3a6b">8.2</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:82%;background:linear-gradient(90deg,#1a3a6b,#1a3a6b99)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 8.0/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">HealthTech strategist, organizer of Sentex Summit (Mayo, Cleveland, Charité Berlin). Expert in European health data regulation and healthcare institutional networks. Opens Lili's access to clinical channels and EU prescriber communities.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">HealthTech</span><span class="tag tag-sector">Healthcare</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">Healthcare Strategy</span><span class="tag tag-skill">Institutional Partnerships</span><span class="tag tag-skill">Health Regulation</span><span class="tag tag-skill">EU Health Networks</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">France</span><span class="tag tag-geo">Europe</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Giuliano+Meroni" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card qualified">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-qual">9</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Anna Naydenova</div>
+          <span class="mentor-tier-badge badge-qual">QUALIFIED MENTOR</span>
+          <div class="mentor-location">📍 France</div>
+          <div style="margin-top:5px"><span style="background:#fd7e1422;color:#fd7e14;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">Go-to-Market</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#1a3a6b">8.1</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:81%;background:linear-gradient(90deg,#1a3a6b,#1a3a6b99)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 8.5/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">GTM and commercial development specialist, ex-eBay, supports scaleups launching in France. Expert in retail activation and technology B2C/B2B distribution through Next Big Thing network. Will accelerate Lili's direct sales and distribution network.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">Retail</span><span class="tag tag-sector">E-commerce</span><span class="tag tag-sector">B2C</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">GTM</span><span class="tag tag-skill">Commercial Development</span><span class="tag tag-skill">B2C Launch</span><span class="tag tag-skill">France Distribution</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">France</span><span class="tag tag-geo">Europe</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Isabelle+Zablit+Schmitz" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card qualified">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-qual">10</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Christian Skytt</div>
+          <span class="mentor-tier-badge badge-qual">QUALIFIED MENTOR</span>
+          <div class="mentor-location">📍 Denmark / Europe</div>
+          <div style="margin-top:5px"><span style="background:#28a74522;color:#28a745;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">Product Development</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#1a3a6b">8.0</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:80%;background:linear-gradient(90deg,#1a3a6b,#1a3a6b99)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 8.0/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">CDO/CCO with hardware development advisory experience and DanBAN membership. Advises on hardware product development, digital marketing and scaling engineering teams (50-60+). Bridges Lili's hardware screen product advisory needs.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">Hardware</span><span class="tag tag-sector">Technology</span><span class="tag tag-sector">FinTech</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">Hardware Advisory</span><span class="tag tag-skill">CDO/CCO</span><span class="tag tag-skill">Digital Marketing</span><span class="tag tag-skill">Engineering Scale</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">Denmark</span><span class="tag tag-geo">Europe</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Anna+Naydenova" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card qualified">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-qual">11</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Sharad Harjai</div>
+          <span class="mentor-tier-badge badge-qual">QUALIFIED MENTOR</span>
+          <div class="mentor-location">📍 Germany / Europe</div>
+          <div style="margin-top:5px"><span style="background:#ffc10722;color:#ffc107;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">Marketing (Inbound)</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#1a3a6b">8.0</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:80%;background:linear-gradient(90deg,#1a3a6b,#1a3a6b99)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 7.8/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">B2C expert with HealthTech vertical interest, grocery/medicine delivery background, marketing and growth expertise. Expert in digital acquisition and consumer marketing strategies for B2C health products targeting the German and European markets.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">HealthTech</span><span class="tag tag-sector">B2C</span><span class="tag tag-sector">E-commerce</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">B2C Marketing</span><span class="tag tag-skill">Growth Hacking</span><span class="tag tag-skill">Digital Acquisition</span><span class="tag tag-skill">Consumer Health</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">Germany</span><span class="tag tag-geo">Europe</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Christian+Skytt" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card qualified">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-qual">12</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Anshul Punhani</div>
+          <span class="mentor-tier-badge badge-qual">QUALIFIED MENTOR</span>
+          <div class="mentor-location">📍 Europe / International</div>
+          <div style="margin-top:5px"><span style="background:#e83e8c22;color:#e83e8c;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">Enterprise Sales</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#1a3a6b">8.0</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:80%;background:linear-gradient(90deg,#1a3a6b,#1a3a6b99)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 8.0/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">GTM expert with South-East Asia, US and EMEA corporate experience. MIT Communication Program coach. Expertise in targeted plays, automated processes and impact-focused revenue growth. Will sharpen Lili's enterprise pitch and sales conversion with large corporates.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">B2B</span><span class="tag tag-sector">Enterprise</span><span class="tag tag-sector">Impact</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">GTM</span><span class="tag tag-skill">Enterprise Pitch</span><span class="tag tag-skill">Corporate Sales</span><span class="tag tag-skill">Communication Coaching</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">Europe</span><span class="tag tag-geo">US</span><span class="tag tag-geo">EMEA</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Sharad+Harjai" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card qualified">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-qual">13</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Pingki Houang</div>
+          <span class="mentor-tier-badge badge-qual">QUALIFIED MENTOR</span>
+          <div class="mentor-location">📍 France</div>
+          <div style="margin-top:5px"><span style="background:#fd7e1422;color:#fd7e14;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">Go-to-Market</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#1a3a6b">7.8</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:78%;background:linear-gradient(90deg,#1a3a6b,#1a3a6b99)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 8.5/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">DG Showroom Privé (until IPO), DG Scalapay, DG Stuart. Scale-up GTM expert for consumer/retail. Invested with Famille Mulliez — directly relevant network connection to Lili's lead investor Pascaline Mulliez.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">E-commerce</span><span class="tag tag-sector">FinTech</span><span class="tag tag-sector">Retail</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">GTM</span><span class="tag tag-skill">B2C Scale-up</span><span class="tag tag-skill">Retail</span><span class="tag tag-skill">Consumer Scaleup</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">France</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Anshul+Punhani" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card qualified">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-qual">14</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Jerome Feuvrier</div>
+          <span class="mentor-tier-badge badge-qual">QUALIFIED MENTOR</span>
+          <div class="mentor-location">📍 France</div>
+          <div style="margin-top:5px"><span style="background:#20c99722;color:#20c997;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">International Scaling</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#1a3a6b">7.8</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:78%;background:linear-gradient(90deg,#1a3a6b,#1a3a6b99)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 8.5/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">International GTM expert, ex-General Electric, VP at Aerospace Angels with strong international BD background. Available capital for investments. Will structure Lili's international enterprise development beyond France.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">Industrial</span><span class="tag tag-sector">B2B</span><span class="tag tag-sector">Aerospace</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">International GTM</span><span class="tag tag-skill">Business Development</span><span class="tag tag-skill">Enterprise Sales</span><span class="tag tag-skill">Angel Networks</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">France</span><span class="tag tag-geo">Europe</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Pingki+Houang" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card qualified">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-qual">15</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Giovina Di Tonno</div>
+          <span class="mentor-tier-badge badge-qual">QUALIFIED MENTOR</span>
+          <div class="mentor-location">📍 Europe</div>
+          <div style="margin-top:5px"><span style="background:#fd7e1422;color:#fd7e14;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">Go-to-Market</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#1a3a6b">7.8</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:78%;background:linear-gradient(90deg,#1a3a6b,#1a3a6b99)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 8.0/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">16 years at Google, Amazon and Rakuten. Expert in GTM, market mapping, product strategy and pricing across tech, retail and marketplace verticals. Brings data-driven GTM precision and pricing architecture to Lili's market expansion.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">Tech</span><span class="tag tag-sector">Marketplace</span><span class="tag tag-sector">Retail</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">GTM</span><span class="tag tag-skill">Market Mapping</span><span class="tag tag-skill">Product Strategy</span><span class="tag tag-skill">Pricing</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">Europe</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Jerome+Feuvrier" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card qualified">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-qual">16</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Régis Cazenave</div>
+          <span class="mentor-tier-badge badge-qual">QUALIFIED MENTOR</span>
+          <div class="mentor-location">📍 France / Europe</div>
+          <div style="margin-top:5px"><span style="background:#20c99722;color:#20c997;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">International Scaling</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#1a3a6b">7.7</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:77%;background:linear-gradient(90deg,#1a3a6b,#1a3a6b99)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 7.5/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">25 years abroad, 10 years Schneider Electric in Biz Dev and M&A for software/digital technologies. Expert in opening foreign markets, international commercial structuring and distribution for hardware/tech companies.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">Enterprise Tech</span><span class="tag tag-sector">Industrial</span><span class="tag tag-sector">B2B</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">International GTM</span><span class="tag tag-skill">Biz Dev</span><span class="tag tag-skill">M&A</span><span class="tag tag-skill">Enterprise Development</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">France</span><span class="tag tag-geo">Europe</span><span class="tag tag-geo">Asia</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Giovina+Di+Tonno" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card qualified">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-qual">17</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Rémi Prudhomme</div>
+          <span class="mentor-tier-badge badge-qual">QUALIFIED MENTOR</span>
+          <div class="mentor-location">📍 France</div>
+          <div style="margin-top:5px"><span style="background:#e83e8c22;color:#e83e8c;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">Enterprise Sales</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#1a3a6b">7.7</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:77%;background:linear-gradient(90deg,#1a3a6b,#1a3a6b99)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 8.0/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">18 years at General Electric, senior commercial manager. Supports founders with GTM, fundraising and international BD (co-invested in AI/SaaS/sustainability startups). Strong B2B commercial foundation for Lili's enterprise expansion.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">Energy</span><span class="tag tag-sector">B2B</span><span class="tag tag-sector">Industrial</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">GTM</span><span class="tag tag-skill">International BD</span><span class="tag tag-skill">Fundraising</span><span class="tag tag-skill">Commercial Strategy</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">France</span><span class="tag tag-geo">Europe</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=R%C3%A9gis+Cazenave" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card qualified">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-qual">18</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Christophe Louvion</div>
+          <span class="mentor-tier-badge badge-qual">QUALIFIED MENTOR</span>
+          <div class="mentor-location">📍 US / France</div>
+          <div style="margin-top:5px"><span style="background:#28a74522;color:#28a745;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">Product Development</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#1a3a6b">7.65</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:76%;background:linear-gradient(90deg,#1a3a6b,#1a3a6b99)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 8.5/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">26 years US experience, 4 exits (Comcast, Optum). Rebuilt product stack with AI in 90 days generating $3.5M on day 1. Expert in lean product execution and high-velocity tech scaling — relevant for Lili's screen product roadmap and AI integration.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">SaaS</span><span class="tag tag-sector">HealthTech</span><span class="tag tag-sector">AI</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">Product Strategy</span><span class="tag tag-skill">AI Integration</span><span class="tag tag-skill">Scale-up</span><span class="tag tag-skill">Technology Scaling</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">US</span><span class="tag tag-geo">France</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=R%C3%A9mi+Prudhomme" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card qualified">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-qual">19</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Martin Cerullo</div>
+          <span class="mentor-tier-badge badge-qual">QUALIFIED MENTOR</span>
+          <div class="mentor-location">📍 Denmark / Europe</div>
+          <div style="margin-top:5px"><span style="background:#17a2b822;color:#17a2b8;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">HR & Talent</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#1a3a6b">7.64</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:76%;background:linear-gradient(90deg,#1a3a6b,#1a3a6b99)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 8.0/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">Chief People Officer at Pleo (FinTech scaleup), IKEA background. Expert in HR strategy, people management and organizational design. Supports Lili's commercial team hiring plan while the IKEA background creates direct synergy with active IKEA enterprise engagement.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">HRTech</span><span class="tag tag-sector">FinTech</span><span class="tag tag-sector">Retail</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">HR Strategy</span><span class="tag tag-skill">Talent Management</span><span class="tag tag-skill">Organizational Design</span><span class="tag tag-skill">People Scale-up</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">Europe</span><span class="tag tag-geo">Denmark</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Christophe+Louvion" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card qualified">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-qual">20</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Laura Voinea</div>
+          <span class="mentor-tier-badge badge-qual">QUALIFIED MENTOR</span>
+          <div class="mentor-location">📍 Europe</div>
+          <div style="margin-top:5px"><span style="background:#17a2b822;color:#17a2b8;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">HR & Talent</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#1a3a6b">7.47</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:74%;background:linear-gradient(90deg,#1a3a6b,#1a3a6b99)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 7.5/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">HR Strategy & Transformation expert, led HR for a bank, expertise in Employee Development and Talent Management. WIT Angels member. Supports Lili's commercial team hiring plan and HR foundation as headcount scales toward Series A.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">HRTech</span><span class="tag tag-sector">FinTech</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">HR Strategy</span><span class="tag tag-skill">Talent Management</span><span class="tag tag-skill">Employee Development</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">Europe</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Martin+Cerullo" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+
+    <div class="mentor-card qualified">
+      <div class="mentor-header-row">
+        <div class="mentor-rank rank-qual">21</div>
+        <div class="mentor-name-block">
+          <div class="mentor-name">Alexandra Micu Badea</div>
+          <span class="mentor-tier-badge badge-qual">QUALIFIED MENTOR</span>
+          <div class="mentor-location">📍 Portugal / Europe</div>
+          <div style="margin-top:5px"><span style="background:#17a2b822;color:#17a2b8;font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:10px;letter-spacing:0.5px">HR & Talent</span></div>
+        </div>
+        <div class="score-block">
+          <div class="dmf-score" style="color:#1a3a6b">7.47</div>
+          <div class="dmf-label">DMF Score</div>
+          <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" style="width:74%;background:linear-gradient(90deg,#1a3a6b,#1a3a6b99)"></div></div></div>
+          <div style="margin-top:6px;font-size:0.68rem;color:#94a3b8">Confidence: 7.5/10</div>
+        </div>
+      </div>
+      <div class="mentor-rationale">Founder of TalentCenter HR boutique, specializes in tech company recruitment and talent pipeline. EdTech vertical expertise. Assists Lili's talent acquisition for commercial and technical roles as the team scales toward Series A.</div>
+      <div class="tags-area">
+        <div class="tag-row"><span class="tag-row-label">Sector</span><span class="tag tag-sector">HRTech</span><span class="tag tag-sector">EdTech</span><span class="tag tag-sector">AI</span></div>
+        <div class="tag-row"><span class="tag-row-label">Skills</span><span class="tag tag-skill">Recruitment</span><span class="tag tag-skill">HR</span><span class="tag tag-skill">Tech Talent Acquisition</span></div>
+        <div class="tag-row"><span class="tag-row-label">Geography</span><span class="tag tag-geo">Portugal</span><span class="tag tag-geo">Europe</span></div>
+      </div>
+      <a href="https://www.linkedin.com/search/results/people/?keywords=Laura+Voinea" class="linkedin-link" target="_blank">🔗 View LinkedIn Profile →</a>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="dashboard-section">
+  <div class="section-header">
+    <div class="section-icon icon-orange">📊</div>
+    <div><div class="section-title">Visual Dashboard</div><div class="section-subtitle">Mentor pool analytics · Score distributions · Geographic and sector coverage · Global confidence benchmark</div></div>
+  </div>
+  
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">📊 DMF Score Distribution</div>
+      <canvas id="scoreDistChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">📈 Confidence Level Distribution</div>
+      <canvas id="confDistChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">🌍 Geographic Distribution</div>
+      <canvas id="geoChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">🏭 Sector Expertise Distribution</div>
+      <canvas id="sectorChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">🔧 Mentoring Skill Distribution</div>
+      <canvas id="skillChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">🎯 Mentoring Area Allocation</div>
+      <canvas id="areaChart"></canvas>
+    </div>
+    <div class="chart-card chart-wide">
+      <div class="chart-title">🏆 Global Confidence Score — Inovexus Historical Benchmark</div>
+      <canvas id="benchmarkChart" style="max-height:280px"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">Inovexus</div>
+  <div class="footer-info">Lili for Life Mentor Matching Report · 12 Top + 21 Qualified Mentors · Global Confidence: 82/100 · March 2026 · Confidential — Investment Committee Use Only</div>
+</footer>
+
+</div>
+
+<script>
+const chartDefaults = {
+  font: { family: "'Segoe UI', sans-serif" },
+  color: '#64748b'
+};
+Chart.defaults.font.family = "'Segoe UI', sans-serif";
+Chart.defaults.color = '#64748b';
+
+// 1. Score Distribution
+new Chart(document.getElementById('scoreDistChart'), {
+  type: 'bar',
+  data: {
+    labels: ['7.0-7.4', '7.5-7.9', '8.0-8.4', '8.5-8.9', '9.0+'],
+    datasets: [{
+      label: 'Mentors',
+      data: [2, 7, 10, 13, 1],
+      backgroundColor: ['rgba(42,99,190,0.7)','rgba(22,163,74,0.7)','rgba(234,88,12,0.7)','rgba(41,182,246,0.7)','rgba(220,38,38,0.7)'],
+      borderRadius: 6
+    }]
+  },
+  options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.raw} mentors` } } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } }, x: { grid: { display: false } } } }
+});
+
+// 2. Confidence Level (horizontal)
+new Chart(document.getElementById('confDistChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Very High (9.0+)', 'High (8.0-8.9)', 'Medium (7.0-7.9)'],
+    datasets: [{
+      label: 'Mentors',
+      data: [6, 23, 4],
+      backgroundColor: ['rgba(220,38,38,0.7)','rgba(41,182,246,0.7)','rgba(22,163,74,0.7)','rgba(234,88,12,0.7)'],
+      borderRadius: 6
+    }]
+  },
+  options: { indexAxis: 'y', responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } }, y: { grid: { display: false } } } }
+});
+
+// 3. Geographic
+new Chart(document.getElementById('geoChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['France', 'Rest of Europe', 'Americas', 'Asia'],
+    datasets: [{
+      data: [19, 37, 5, 4],
+      backgroundColor: ['rgba(41,182,246,0.85)','rgba(22,163,74,0.8)','rgba(234,88,12,0.8)','rgba(139,92,246,0.8)'],
+      borderWidth: 2,
+      borderColor: '#fff'
+    }]
+  },
+  options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } } }
+});
+
+// 4. Sector Expertise
+const sectorLabels = ['HealthTech', 'MedTech', 'Retail', 'Hardware', 'B2C', 'FinTech', 'B2B', 'Enterprise Tech'];
+const sectorData = [11, 6, 6, 4, 4, 4, 4, 3];
+new Chart(document.getElementById('sectorChart'), {
+  type: 'bar',
+  data: {
+    labels: sectorLabels,
+    datasets: [{
+      label: 'Mentors',
+      data: sectorData,
+      backgroundColor: 'rgba(15,27,45,0.75)',
+      borderRadius: 5
+    }]
+  },
+  options: { indexAxis: 'y', responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } }, y: { grid: { display: false }, ticks: { font: { size: 10 } } } } }
+});
+
+// 5. Skill Distribution
+const skillLabels = ['Go-to-Market', 'Enterprise Sales', 'MedTech / Clinical', 'International', 'Marketing / B2C', 'HR & Talent', 'Partnerships / IP', 'Product / Hardware'];
+const skillData = [21, 13, 12, 9, 9, 8, 6, 4];
+new Chart(document.getElementById('skillChart'), {
+  type: 'bar',
+  data: {
+    labels: skillLabels,
+    datasets: [{
+      label: 'Mentions',
+      data: skillData,
+      backgroundColor: ['rgba(232,62,140,0.75)','rgba(253,126,20,0.75)','rgba(102,16,242,0.75)','rgba(32,201,151,0.75)','rgba(255,193,7,0.75)','rgba(23,162,184,0.75)','rgba(40,167,69,0.75)','rgba(99,132,0,0.75)'],
+      borderRadius: 5
+    }]
+  },
+  options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } }, x: { grid: { display: false }, ticks: { font: { size: 10 }, maxRotation: 30 } } } }
+});
+
+// 6. Mentoring Area Allocation
+const areaCountAll = {};
+areaCountAll["Enterprise Sales"] = (areaCountAll["Enterprise Sales"] || 0) + 7;
+areaCountAll["Go-to-Market"] = (areaCountAll["Go-to-Market"] || 0) + 7;
+areaCountAll["Partnerships"] = (areaCountAll["Partnerships"] || 0) + 5;
+areaCountAll["International Scaling"] = (areaCountAll["International Scaling"] || 0) + 6;
+areaCountAll["Marketing (Inbound)"] = (areaCountAll["Marketing (Inbound)"] || 0) + 3;
+areaCountAll["Product Development"] = (areaCountAll["Product Development"] || 0) + 2;
+areaCountAll["HR & Talent"] = (areaCountAll["HR & Talent"] || 0) + 3;
+new Chart(document.getElementById('areaChart'), {
+  type: 'pie',
+  data: {
+    labels: Object.keys(areaCountAll),
+    datasets: [{
+      data: Object.values(areaCountAll),
+      backgroundColor: ['rgba(232,62,140,0.8)','rgba(253,126,20,0.8)','rgba(102,16,242,0.8)','rgba(32,201,151,0.8)','rgba(255,193,7,0.8)','rgba(23,162,184,0.8)','rgba(40,167,69,0.8)'],
+      borderWidth: 2,
+      borderColor: '#fff'
+    }]
+  },
+  options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } } } }
+});
+
+// 7. Benchmark Chart
+new Chart(document.getElementById('benchmarkChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Pilea', 'Flumes', 'Lemrock', 'OnSource', 'Owuba', '★ Lili for Life', 'Nerva AI', 'Blumana', 'Glober AI'],
+    datasets: [{
+      label: 'Global Confidence Score (0–10)',
+      data: [9.5, 8.8, 8.5, 8.5, 8.4, 8.2, 7.6, 7.0, 6.9],
+      backgroundColor: ['rgba(100,116,139,0.6)', 'rgba(100,116,139,0.6)', 'rgba(100,116,139,0.6)', 'rgba(100,116,139,0.6)', 'rgba(100,116,139,0.6)', 'rgba(41,182,246,0.9)', 'rgba(100,116,139,0.6)', 'rgba(100,116,139,0.6)', 'rgba(100,116,139,0.6)'],
+      borderColor: ['rgba(100,116,139,1)', 'rgba(100,116,139,1)', 'rgba(100,116,139,1)', 'rgba(100,116,139,1)', 'rgba(100,116,139,1)', 'rgba(41,182,246,1)', 'rgba(100,116,139,1)', 'rgba(100,116,139,1)', 'rgba(100,116,139,1)'],
+      borderWidth: 2,
+      borderRadius: 6
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: c => ` Score: ${c.raw.toFixed(1)} / 10` } },
+      annotation: { annotations: { line1: { type: 'line', yMin: 8.2, yMax: 8.2, borderColor: 'rgba(41,182,246,0.5)', borderWidth: 1, borderDash: [5,5] } } }
+    },
+    scales: {
+      y: { min: 0, max: 10, ticks: { stepSize: 1 }, title: { display: true, text: 'Confidence Score (0–10)', font: { size: 11 } } },
+      x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+</script>
+</body>
+</html>
